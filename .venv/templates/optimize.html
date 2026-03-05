@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimización de Ventanas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .result {
+            background-color: #e8f4f8;
+            padding: 20px;
+            border-left: 4px solid #2196F3;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .result-item {
+            margin: 15px 0;
+            font-size: 16px;
+        }
+        .label {
+            font-weight: bold;
+            color: #1976D2;
+        }
+        .value {
+            color: #333;
+            margin-left: 10px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .status.optimal {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+        a {
+            color: #2196F3;
+            text-decoration: none;
+            padding: 10px 20px;
+            background-color: #e3f2fd;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        a:hover {
+            background-color: #bbdefb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Resultados de Optimización de Ventanas</h1>
+        
+        <div class="result">
+            <div class="result-item">
+                <span class="label">X1 (Ventanas con marco de madera):</span>
+                <span class="value">{{ x1 }}</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="label">X2 (Ventanas con marco de aluminio):</span>
+                <span class="value">{{ x2 }}</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="label">Ganancia máxima:</span>
+                <span class="value">${{ ganancia }}</span>
+            </div>
+            
+            <div class="result-item">
+                <div class="status optimal">
+                    Estado de la solución: {{ estado }}
+                </div>
+            </div>
+        </div>
+        
+        <div class="back-link">
+            <a href="/">← Volver al inicio</a>
+        </div>
+    </div>
+</body>
+</html>
