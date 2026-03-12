@@ -3,7 +3,7 @@ from pulp import LpProblem, LpMaximize, LpVariable, LpStatus, value
 
 app = Flask(__name__)
 
-# Plantilla HTML con Bootstrap y paleta de rojos
+# Plantilla HTML con formulario para ingresar SOLO las utilidades
 template = """
 <!DOCTYPE html>
 <html lang="es">
@@ -12,9 +12,7 @@ template = """
     <title>Optimización de Ventanas</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <style>
-        body {
-            background-color: #f8d7da; /* rojo claro */
-        }
+        body { background-color: #f8d7da; }
         .card-custom {
             max-width: 600px;
             margin: auto;
@@ -22,56 +20,67 @@ template = """
             border: 2px solid #dc3545;
             border-radius: 10px;
         }
-        .btn-custom {
-            background-color: #dc3545;
-            color: white;
-        }
-        .btn-custom:hover {
-            background-color: #a71d2a;
-            color: white;
-        }
-        h1, h2 {
-            color: #a71d2a;
-        }
+        .btn-custom { background-color: #dc3545; color: white; }
+        .btn-custom:hover { background-color: #a71d2a; color: white; }
+        h1, h2 { color: #a71d2a; }
     </style>
 </head>
+
+<!-- Barra animada superior -->
+<div class="barra-animada">
+  <div class="contenido">
+    <img src="{{ url_for('static', filename='univalle.jpg') }}" 
+         alt="Logo Universidad del Valle" width="40" height="40" class="me-2 rounded shadow-sm">
+    <span>Universidad del Valle</span>
+  </div>
+  
+</div>
+
+<style>
+  .barra-animada {
+    position: relative;
+    width: 100%;
+    overflow: hidden;          /* oculta lo que se sale */
+    background-color: #dc3545; /* rojo institucional */
+    color: white;
+    font-weight: bold;
+    padding: 10px 0;
+  }
+
+  .barra-animada .contenido {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;       /* evita saltos de línea */
+    animation: mover 12s linear infinite; /* velocidad y repetición */
+  }
+
+  @keyframes mover {
+    0%   { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
+  }
+</style>
 <body>
     <div class="container mt-4">
         <!-- Logo Universidad del Valle -->
+        
         <div class="text-center mb-4">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/0/0d/Logo_univalle.png" 
-                 alt="Logo Universidad del Valle" 
-                 width="120">
+            <img src="{{ url_for('static', filename='univalle.jpg') }}" 
+                 alt="Logo Universidad del Valle" width="120" class="shadow-lg rounded">
         </div>
 
-        <div class="card card-custom p-4 shadow">
+        <div class="card card-custom shadow-lg p-4">
             <h1 class="text-center">Optimización de Ventanas</h1>
-            <p class="text-center">Configura los parámetros y ejecuta el modelo</p>
+            <p class="text-center">Ingresa las utilidades y ejecuta el modelo</p>
             
             <form method="post" action="/optimize">
                 <div class="mb-3">
                     <label class="form-label">Ganancia por ventana de madera</label>
-                    <select class="form-select" name="ganancia_madera">
-                        <option value="60">60</option>
-                    </select>
+                    <input type="number" class="form-control" name="ganancia_madera" required>
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Ganancia por ventana de aluminio</label>
-                    <select class="form-select" name="ganancia_aluminio">
-                        <option value="30">30</option>
-                    </select>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Máximo ventanas de madera (Empleado 1)</label>
-                    <input type="number" class="form-control" name="max_madera" value="6">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Máximo ventanas de aluminio (Empleado 2)</label>
-                    <input type="number" class="form-control" name="max_aluminio" value="4">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Capacidad de vidrio (Empleado 3)</label>
-                    <input type="number" class="form-control" name="max_vidrio" value="48">
+                    <input type="number" class="form-control" name="ganancia_aluminio" required>
                 </div>
                 <button type="submit" class="btn btn-custom w-100">Optimizar</button>
             </form>
@@ -99,25 +108,22 @@ def home():
 
 @app.route("/optimize", methods=["POST"])
 def modelo():
-    # Capturar parámetros del formulario
+    # Capturar SOLO las utilidades desde el formulario
     ganancia_madera = int(request.form["ganancia_madera"])
     ganancia_aluminio = int(request.form["ganancia_aluminio"])
-    max_madera = int(request.form["max_madera"])
-    max_aluminio = int(request.form["max_aluminio"])
-    max_vidrio = int(request.form["max_vidrio"])
 
-    # Definir modelo
+    # Definir modelo con restricciones fijas
     ventanas = LpProblem("Optimización_de_Ventanas", LpMaximize)
     x1 = LpVariable("Ventanas_Madera", lowBound=0)
     x2 = LpVariable("Ventanas_Aluminio", lowBound=0)
 
-    # Función objetivo
+    # Función objetivo con utilidades ingresadas
     ventanas += ganancia_madera * x1 + ganancia_aluminio * x2, "Ganancia_Total"
 
-    # Restricciones
-    ventanas += x1 <= max_madera, "Empleado_1_Madera"
-    ventanas += x2 <= max_aluminio, "Empleado_2_Aluminio"
-    ventanas += 6*x1 + 8*x2 <= max_vidrio, "Empleado_3_Vidrio"
+    # Restricciones fijas
+    ventanas += x1 <= 6, "Empleado_1_Madera"
+    ventanas += x2 <= 4, "Empleado_2_Aluminio"
+    ventanas += 6*x1 + 8*x2 <= 48, "Empleado_3_Vidrio"
 
     # Resolver
     ventanas.solve()
